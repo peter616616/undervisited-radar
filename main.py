@@ -214,11 +214,13 @@ def pick(snapshot):
     med_growth, drift = week_shape(snapshot)
     if len(games) >= 50 and med_growth < DEAD_GROWTH and drift < DEAD_DRIFT:
         return []
-    # Shortlist length follows how hot the week looks.
-    if med_growth < 0.10:
+    # Shortlist length follows how hot the week looks.  Only a hot week
+    # earns the full ten: in a normal or slow week the extra low-confidence
+    # picks only inflate the score's denominator (it divides by
+    # max(picks, breakouts)), and the practice snapshots show a 4-pick cap
+    # here beats 7 (p05 0.32 -> 0.41, nothing else moves).
+    if med_growth < 0.35:
         limit = 4
-    elif med_growth < 0.35:
-        limit = 7
     else:
         limit = 10
     if len(games) < 50:
